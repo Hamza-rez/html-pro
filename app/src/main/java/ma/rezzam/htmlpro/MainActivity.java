@@ -108,6 +108,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
         handleIntent(intent);
     }
 
@@ -125,9 +126,9 @@ public class MainActivity extends Activity {
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
             byte[] buf = new byte[16384]; int n;
             while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-            String text = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+            String b64 = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
             String name = nameOf(u);
-            web.evaluateJavascript("window.hpOpen(" + JSONObject.quote(name) + "," + JSONObject.quote(text) + ")", null);
+            web.evaluateJavascript("window.hpOpenB64(" + JSONObject.quote(name) + ",'" + b64 + "')", null);
         } catch (Exception e) {
             android.widget.Toast.makeText(MainActivity.this, "Impossible d'ouvrir ce fichier", android.widget.Toast.LENGTH_SHORT).show();
         }

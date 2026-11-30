@@ -98,7 +98,7 @@ select,input[type=search]{background:var(--bg3);border:1px solid var(--line);bor
  .top{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}.acts .lbl{display:none}
  .main{flex-direction:column}.edit{border-right:0;border-bottom:1px solid var(--line)}
  .hero{grid-template-columns:minmax(0,1fr);gap:22px}.stage{padding:12px}.bar .lbl{display:none}
- .feats{grid-template-columns:1fr}#find,#bFull{display:none}.bar{gap:6px;padding:6px 10px}}
+ .feats{grid-template-columns:1fr}#find{display:none}.bar{gap:6px;padding:6px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar>*{flex:none}.sp{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -196,13 +196,17 @@ const isExt=u=>/^([a-z]+:|\/\/|#|data:|blob:)/i.test(u);
 const resolve=(base,u)=>norm(dirOf(base)+u.split(/[?#]/)[0]);
 const findAsset=(base,u)=>{if(!u||isExt(u))return null;let k=resolve(base,decodeURI(u));if(assets.has(k))return k;const n=k.split('/').pop();for(const key of assets.keys())if(key.split('/').pop()===n)return key;return null};
 
-const readFile=f=>new Promise(r=>{const fr=new FileReader();const txt=/\.(html?|xhtml|css|js|json|svg)$/i.test(f.name)&&!/\.svg$/i.test(f.name);fr.onload=()=>r(txt?{text:fr.result}:{data:fr.result});fr.onerror=()=>r(null);txt?fr.readAsText(f):fr.readAsDataURL(f)});
+const decode=buf=>{const b=new Uint8Array(buf);try{return new TextDecoder('utf-8',{fatal:true}).decode(b).replace(/^\uFEFF/,'')}catch(e){}
+ const head=new TextDecoder('latin1').decode(b.slice(0,2048));const m=head.match(/charset=["']?([\w-]+)/i);
+ const cs=m?m[1]:(/[\xC0-\xFF]{3,}/.test(head)&&/lang=["']?ar/i.test(head)?'windows-1256':'windows-1252');
+ try{return new TextDecoder(cs).decode(b)}catch(e){return new TextDecoder('windows-1252').decode(b)}};
+const readFile=f=>new Promise(r=>{const fr=new FileReader();const txt=/\.(html?|xhtml|css|js|json)$/i.test(f.name);fr.onload=()=>r(txt?{text:decode(fr.result)}:{data:fr.result});fr.onerror=()=>r(null);txt?fr.readAsArrayBuffer(f):fr.readAsDataURL(f)});
 
 async function load(files){
  const list=[...files];if(!list.length)return;
  let opened=0;
- for(const f of list){const p=norm(f.webkitRelativePath||f.name);const v=await readFile(f);if(v)assets.set(p,v)}
- const pages=list.filter(f=>/\.(html?|xhtml)$/i.test(f.name));
+ for(const f of list){const p=norm(f.webkitRelativePath||f.name);let v=await readFile(f);if(v&&v.data&&/html/.test(f.type)){v=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r({text:decode(fr.result)});fr.readAsArrayBuffer(f)})}if(v)assets.set(p,v)}
+ const pages=list.filter(f=>/\.(html?|xhtml)$/i.test(f.name)||/html/.test(f.type));
  const pick=list.length>12&&pages.length>1?pages.filter(f=>/index\.html?$/i.test(f.name)).slice(0,1):pages;
  for(const f of (pick.length?pick:pages).slice(0,15)){const p=norm(f.webkitRelativePath||f.name);openDoc(p,assets.get(p).text,f.size);opened++}
  if(!opened)toast(pages.length?'Aucun fichier HTML ouvert':'Aucun fichier HTML trouvé');
@@ -262,7 +266,7 @@ function sizeDev(){const dev=$('dev'),st=$('stage');const full=st.classList.cont
  if(full){dev.style.transform='';return}
  const z=$('zoom').value;const pd=2*parseFloat(getComputedStyle(st).paddingLeft)||44;const aw=st.clientWidth-pd,ah=st.clientHeight-pd;
  let s=z==='fit'?Math.min(1,aw/w,device==='desk'?9:ah/h):+z;
- if(device==='desk'&&z==='fit'){s=1;w=Math.max(aw,320);h=Math.max(ah,400)}
+ if(device==='desk'&&z==='fit'){s=1;w=Math.max(aw,280);h=Math.max(ah,180)}
  dev.style.width=w+'px';dev.style.height=h+'px';dev.style.transform='scale('+s+')';dev.style.marginBottom=(h*s-h)+'px';dev.style.marginRight=(w*s-w)+'px';
 }
 
@@ -333,6 +337,7 @@ document.addEventListener('drop',async e=>{const items=[...(e.dataTransfer.items
  if(ents.length){for(const en of ents)await walk(en,'');load(files)}else load(e.dataTransfer.files)});
 new ResizeObserver(()=>docs[cur]&&sizeDev()).observe($('stage'));
 window.hpOpen=(name,text)=>{openDoc(name,text)};
+window.hpOpenB64=(name,b64)=>{const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);if(!/\.(html?|xhtml)$/i.test(name))name+='.html';openDoc(name,decode(u.buffer))};
 window.hpSaved=ok=>{if(ok&&docs[cur]){docs[cur].orig=docs[cur].text;tabsHtml()}toast(ok?'Fichier enregistré':'Enregistrement annulé')};
 if(window.Android){$('bSave').classList.remove('hide');$('bDir').classList.add('hide');$('eDir').classList.add('hide');
  $('bSave').onclick=()=>{const d=docs[cur];if(d)Android.save(d.name,d.text)};
