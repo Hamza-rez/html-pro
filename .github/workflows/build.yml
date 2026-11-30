@@ -15,10 +15,15 @@ jobs:
         with: { gradle-version: '8.7' }
       - run: gradle assembleRelease --no-daemon
       - run: cp app/build/outputs/apk/release/app-release.apk HTML-Pro.apk
+      - name: Verifier l'APK
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --verbose HTML-Pro.apk
+          $BT/aapt2 dump badging HTML-Pro.apk | head -5
       - uses: actions/upload-artifact@v4
         with: { name: HTML-Pro-APK, path: HTML-Pro.apk }
       - name: Publier l'APK
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release delete v1.1 -y --cleanup-tag || true
-          gh release create v1.1 HTML-Pro.apk --title "HTML Pro 1.1" --notes "Téléchargez HTML-Pro.apk et installez-le sur votre téléphone."
+          gh release delete v1.2 -y --cleanup-tag || true
+          gh release create v1.2 HTML-Pro.apk --title "HTML Pro 1.2" --notes "Téléchargez HTML-Pro.apk et installez-le sur votre téléphone."
