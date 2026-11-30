@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTML Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil pro, calme, précis, comme une table lumineuse d'atelier.
+   IDEA: une loupe posée sur la page : le document est l'objet éclairé au centre.
+   PICTURE: le document lui-même, dans un cadre d'appareil, sur fond graphite.
+   COLOUR and TYPE: graphite #10141b, corail #ff6b4a, turquoise #3dd6c6 ; Space Grotesk + JetBrains Mono.
+   LAYOUT: barre d'onglets, barre d'outils, scène plein écran ; tout s'empile sous 760px. */
+:root{color-scheme:dark;--bg:#10141b;--bg2:#171c26;--bg3:#1f2632;--line:#2b3442;--ink:#eef1f6;--mute:#93a0b4;--coral:#ff6b4a;--teal:#3dd6c6;--gold:#ffc861}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--bg3);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s,border-color .15s}
+button:hover{border-color:#47546a;background:#263040}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.on{background:rgba(61,214,198,.16);border-color:var(--teal);color:var(--teal)}
+button.hot{background:var(--coral);border-color:var(--coral);color:#1a0d08;font-weight:700}
+button.hot:hover{background:#ff8466}
+button svg{width:17px;height:17px;flex:none}
+select,input[type=search]{background:var(--bg3);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 10px;font-size:15px}
+.top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.01em;flex:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--coral),var(--gold));display:grid;place-items:center;font-style:normal;color:#1a0d08;font:700 13px "JetBrains Mono",monospace}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.tab{flex:none;max-width:220px;background:transparent;border-color:transparent;color:var(--mute)}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab.cur{background:var(--bg3);border-color:var(--line);color:var(--ink)}
+.tab .x{opacity:.6;padding:0 2px;font-size:17px;line-height:1}
+.tab .x:hover{opacity:1;color:var(--coral)}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.acts{display:flex;gap:8px;flex:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.grp{display:flex;gap:4px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.grp button{border-color:transparent;background:transparent;min-height:34px}
+.grp button.on{background:var(--bg3);border-color:var(--line);color:var(--teal)}
+.sp{flex:1}
+.main{flex:1;display:flex;min-height:0;position:relative}
+.pane{flex:1;display:flex;flex-direction:column;min-height:0}
+.edit{border-right:1px solid var(--line);background:#0c1016}
+.stage{background:radial-gradient(circle at 50% 30%,#1d2533 0,#10141b 65%);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:22px}
+.dev{background:#fff;border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px #2b3442;overflow:hidden;transform-origin:top center;flex:none;transition:width .25s,height .25s}
+.dev.phone{border-radius:34px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 10px #1b2029,0 0 0 11px #3a4556}
+.dev.tab-d{border-radius:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 12px #1b2029,0 0 0 13px #3a4556}
+.dev iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.full .dev{width:100%!important;height:100%!important;border-radius:10px}
+.full{padding:12px}
+.code{position:relative;flex:1;display:flex;min-height:0;font:13.5px/1.6 "JetBrains Mono",monospace}
+.gut{padding:12px 10px 12px 0;color:#4d5a6e;text-align:right;user-select:none;overflow:hidden;min-width:48px;white-space:pre}
+.wrap{position:relative;flex:1;min-height:0}
+.wrap pre,.wrap textarea{position:absolute;inset:0;margin:0;padding:12px 14px;font:inherit;white-space:pre;overflow:auto;tab-size:2;border:0}
+.wrap pre{pointer-events:none;color:#c9d3e1}
+.wrap textarea{background:transparent;color:transparent;caret-color:var(--coral);resize:none;outline:none}
+.wrap textarea::selection{background:rgba(61,214,198,.28);color:transparent}
+.plain textarea{color:#c9d3e1}.plain pre{display:none}
+.t{color:#ff8a6f}.a{color:var(--gold)}.s{color:var(--teal)}.c{color:#5f6c80;font-style:italic}.d{color:#b48cff}
+.side{width:280px;border-left:1px solid var(--line);background:var(--bg2);padding:18px;overflow:auto;flex:none}
+.side h3{margin:0 0 12px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.warn{margin-top:16px;padding:12px;border-radius:12px;background:rgba(255,107,74,.1);border:1px solid rgba(255,107,74,.35);font-size:13.5px}
+.warn ul{margin:6px 0 0;padding-left:18px;color:var(--mute)}
+.out{margin-top:16px;font-size:13.5px;color:var(--mute)}
+.out a{color:var(--teal);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:28px 18px}
+.hero{max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{color:var(--mute);margin:0 0 22px;max-width:46ch;font-size:16.5px}
+.drop{border:2px dashed #3a4556;border-radius:24px;padding:34px 24px;text-align:center;background:linear-gradient(160deg,rgba(255,107,74,.08),rgba(61,214,198,.06));transition:border-color .2s,transform .2s}
+.drop.over,body.over .drop{border-color:var(--teal);transform:scale(1.015)}
+.lens{width:150px;height:150px;margin:0 auto 18px;display:block}
+.drop b{display:block;font-size:18px;margin-bottom:4px}
+.drop small{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:26px;font-size:14px;color:var(--mute)}
+.feats div::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:8px;vertical-align:middle}
+.recent{margin-top:24px}
+.recent h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:500}
+.recent button{margin:0 6px 6px 0;max-width:100%}
+.recent button span{overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:500;transition:.25s;pointer-events:none;z-index:9}
+.toast.v{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(5,8,12,.7);display:none;place-items:center;z-index:8;padding:16px}
+.modal.v{display:grid}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(720px,100%)}
+.box h3{margin:0 0 12px}
+.box textarea{width:100%;height:280px;background:#0c1016;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font:13.5px/1.55 "JetBrains Mono",monospace;resize:vertical}
+.box .row{justify-content:flex-end;margin-top:12px}
+.hide{display:none!important}
+@media(max-width:1100px){.side{display:none}.side.force{display:block;position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:-20px 0 40px rgba(0,0,0,.5)}}
+@media(max-width:760px){
+ .top{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}.acts .lbl{display:none}
+ .main{flex-direction:column}.edit{border-right:0;border-bottom:1px solid var(--line)}
+ .hero{grid-template-columns:minmax(0,1fr);gap:22px}.stage{padding:12px}.bar .lbl{display:none}
+ .feats{grid-template-columns:1fr}#find,#bFull{display:none}.bar{gap:6px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo"><i>&lt;/&gt;</i>HTML Pro</div>
+ <nav class="tabs" id="tabs" aria-label="Fichiers ouverts"></nav>
+ <div class="acts">
+  <button class="hot" id="bOpen" title="Ouvrir des fichiers (Ctrl+O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="lbl">Ouvrir</span></button>
+  <button id="bDir" title="Ouvrir un dossier de site complet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3zM12 12v5M9.5 14.5h5"/></svg><span class="lbl">Dossier</span></button>
+  <button id="bNew" title="Nouveau document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Nouveau</span></button>
+ </div>
+ <input type="file" id="fIn" multiple accept=".html,.htm,.xhtml,.css,.js,.svg,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.json" hidden>
+ <input type="file" id="dIn" webkitdirectory multiple hidden>
+</header>
+
+<div class="bar hide" id="bar">
+ <div class="grp" role="group" aria-label="Affichage">
+  <button data-v="preview" class="on">Aperçu</button><button data-v="split">Partagé</button><button data-v="code">Code</button>
+ </div>
+ <div class="grp" role="group" aria-label="Appareil">
+  <button data-d="desk" class="on" title="Ordinateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg></button>
+  <button data-d="tab" title="Tablette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg></button>
+  <button data-d="phone" title="Mobile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+  <button id="bRot" title="Pivoter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button>
+ </div>
+ <select id="zoom" aria-label="Zoom"><option value="fit">Ajusté</option><option value="1">100 %</option><option value=".75">75 %</option><option value=".5">50 %</option><option value="1.25">125 %</option></select>
+ <button id="bJs" class="on" title="Autoriser JavaScript dans le document">JS actif</button>
+ <input type="search" id="find" placeholder="Rechercher dans le code" aria-label="Rechercher dans le code" style="width:200px">
+ <span class="sp"></span>
+ <button id="bReload" title="Recharger (Ctrl+R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-3-6.2L20 8M20 3v5h-5"/></svg><span class="lbl">Recharger</span></button>
+ <button id="bFull" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ <button id="bCopy" title="Copier le code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><span class="lbl">Copier</span></button>
+ <button id="bSave" class="hide" title="Enregistrer le fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5zM8 3v6h8M8 21v-7h8v7"/></svg><span class="lbl">Enregistrer</span></button>
+ <button id="bInfo" title="Informations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</div>
+
+<main class="main" id="main">
+ <section class="pane edit hide" id="edit">
+  <div class="code"><div class="gut" id="gut">1</div><div class="wrap" id="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" aria-label="Code source"></textarea></div></div>
+ </section>
+ <section class="pane stage hide" id="stage"><div class="dev" id="dev"><iframe id="fr" title="Aperçu du document"></iframe></div></section>
+ <aside class="side hide" id="side"></aside>
+
+ <div class="empty" id="empty">
+  <div class="hero">
+   <div>
+    <h1>Ouvrez, lisez et retouchez vos pages HTML.</h1>
+    <p>Déposez un fichier ou un dossier de site entier. Les images, feuilles de style et scripts voisins sont reliés automatiquement.</p>
+    <div class="row">
+     <button class="hot" id="eOpen">Ouvrir un fichier</button>
+     <button id="eDir">Ouvrir un dossier</button>
+     <button id="ePaste">Coller du code</button>
+    </div>
+    <div class="feats">
+     <div>Aperçu ordinateur, tablette, mobile</div><div>Édition du code en direct</div>
+     <div>Plusieurs onglets à la fois</div><div>Liens internes navigables</div>
+     <div>Ressources manquantes signalées</div><div>Fichiers récents gardés</div>
+    </div>
+    <div class="recent" id="recent"></div>
+   </div>
+   <label class="drop" id="drop" for="fIn">
+    <svg class="lens" viewBox="0 0 160 160" aria-hidden="true">
+     <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b4a"/><stop offset="1" stop-color="#ffc861"/></linearGradient>
+     <radialGradient id="g2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3dd6c6" stop-opacity=".45"/><stop offset="1" stop-color="#3dd6c6" stop-opacity="0"/></radialGradient></defs>
+     <rect x="22" y="18" width="84" height="108" rx="10" fill="#1f2632" stroke="#3a4556" stroke-width="2"/>
+     <rect x="34" y="34" width="44" height="6" rx="3" fill="#ff6b4a"/>
+     <rect x="34" y="48" width="60" height="5" rx="2.5" fill="#3a4556"/><rect x="34" y="60" width="52" height="5" rx="2.5" fill="#3a4556"/><rect x="34" y="72" width="58" height="5" rx="2.5" fill="#3a4556"/>
+     <circle cx="96" cy="88" r="32" fill="url(#g2)" stroke="url(#g1)" stroke-width="7"/>
+     <text x="96" y="95" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" font-weight="700" fill="#eef1f6">&lt;/&gt;</text>
+     <path d="M119 111l22 22" stroke="url(#g1)" stroke-width="11" stroke-linecap="round"/>
+    </svg>
+    <b>Glissez vos fichiers ici</b>
+    <small>.html, .htm, avec leurs .css, .js et images</small>
+   </label>
+  </div>
+ </div>
+</main>
+
+<div class="modal" id="modal"><div class="box"><h3>Coller du code HTML</h3><textarea id="pasteTa" placeholder="&lt;!DOCTYPE html&gt; ..."></textarea><div class="row"><button id="pCancel">Annuler</button><button class="hot" id="pOk">Afficher</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const assets=new Map(); // chemin -> {text|data, type}
+const docs=[]; let cur=-1, view='preview', device='desk', rot=false, js=true, timer=0;
+const SIZES={desk:[1280,800],tab:[820,1180],phone:[390,844]};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('v');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('v'),2200)};
+
+const norm=p=>{const out=[];for(const s of p.split('/')){if(s==='..')out.pop();else if(s&&s!=='.')out.push(s)}return out.join('/')};
+const dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+const isExt=u=>/^([a-z]+:|\/\/|#|data:|blob:)/i.test(u);
+const resolve=(base,u)=>norm(dirOf(base)+u.split(/[?#]/)[0]);
+const findAsset=(base,u)=>{if(!u||isExt(u))return null;let k=resolve(base,decodeURI(u));if(assets.has(k))return k;const n=k.split('/').pop();for(const key of assets.keys())if(key.split('/').pop()===n)return key;return null};
+
+const readFile=f=>new Promise(r=>{const fr=new FileReader();const txt=/\.(html?|xhtml|css|js|json|svg)$/i.test(f.name)&&!/\.svg$/i.test(f.name);fr.onload=()=>r(txt?{text:fr.result}:{data:fr.result});fr.onerror=()=>r(null);txt?fr.readAsText(f):fr.readAsDataURL(f)});
+
+async function load(files){
+ const list=[...files];if(!list.length)return;
+ let opened=0;
+ for(const f of list){const p=norm(f.webkitRelativePath||f.name);const v=await readFile(f);if(v)assets.set(p,v)}
+ const pages=list.filter(f=>/\.(html?|xhtml)$/i.test(f.name));
+ const pick=list.length>12&&pages.length>1?pages.filter(f=>/index\.html?$/i.test(f.name)).slice(0,1):pages;
+ for(const f of (pick.length?pick:pages).slice(0,15)){const p=norm(f.webkitRelativePath||f.name);openDoc(p,assets.get(p).text,f.size);opened++}
+ if(!opened)toast(pages.length?'Aucun fichier HTML ouvert':'Aucun fichier HTML trouvé');
+ else if(pages.length>opened)toast(pages.length+' pages trouvées, les liens internes ouvrent les autres');
+}
+
+function openDoc(path,text,size){
+ const i=docs.findIndex(d=>d.path===path);
+ if(i>=0){cur=i}else{docs.push({path,name:path.split('/').pop()||'sans-titre.html',text,orig:text,size:size||text.length});cur=docs.length-1}
+ saveRecent(docs[cur]);render();
+}
+
+function build(d){
+ const p=new DOMParser().parseFromString(d.text,'text/html');const miss=new Set();
+ const fix=(el,attr)=>{const u=el.getAttribute(attr);if(!u||isExt(u))return;const k=findAsset(d.path,u);if(!k){miss.add(u);return}const a=assets.get(k);
+  if(el.tagName==='LINK'&&/stylesheet/i.test(el.rel)&&a.text!=null){const s=p.createElement('style');s.textContent=cssUrls(a.text,k,miss);el.replaceWith(s);return}
+  if(el.tagName==='SCRIPT'&&a.text!=null){el.removeAttribute('src');el.textContent=a.text;return}
+  if(a.data)el.setAttribute(attr,a.data)};
+ p.querySelectorAll('link[href]').forEach(e=>fix(e,'href'));
+ p.querySelectorAll('script[src]').forEach(e=>fix(e,'src'));
+ p.querySelectorAll('img[src],source[src],video[src],audio[src],input[src],embed[src],video[poster]').forEach(e=>{e.hasAttribute('src')&&fix(e,'src');e.hasAttribute('poster')&&fix(e,'poster')});
+ p.querySelectorAll('[srcset]').forEach(e=>e.removeAttribute('srcset'));
+ p.querySelectorAll('style').forEach(s=>s.textContent=cssUrls(s.textContent,d.path,miss));
+ p.querySelectorAll('[style]').forEach(e=>e.setAttribute('style',cssUrls(e.getAttribute('style'),d.path,miss)));
+ const links=[...p.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>h&&!h.startsWith('#'));
+ const ext=links.filter(isExt);
+ const hook=p.createElement('script');
+ hook.textContent='document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href");if(!h||h[0]==="#")return;e.preventDefault();parent.postMessage({hp:h},"*")},true);';
+ (p.head||p.documentElement).prepend(hook);
+ d.meta={title:p.title||'Sans titre',lines:d.text.split('\n').length,imgs:p.images.length,scripts:p.scripts.length-1,links:links.length,ext,miss:[...miss],lang:p.documentElement.lang||'non précisée',
+  desc:(p.querySelector('meta[name=description]')||{}).content||'',charset:(p.querySelector('meta[charset]')||{}).getAttribute?.('charset')||''};
+ return '<!DOCTYPE html>'+p.documentElement.outerHTML;
+}
+function cssUrls(css,base,miss){return css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,(m,q,u)=>{if(isExt(u))return m;const k=findAsset(base,u);if(!k){miss.add(u);return m}const a=assets.get(k);return a.data?'url("'+a.data+'")':m})}
+
+function hl(src){
+ if(src.length>250000)return null;
+ let out='',last=0;const re=/<!--[\s\S]*?-->|<!DOCTYPE[^>]*>|<\/?[a-zA-Z][\w:-]*(?:"[^"]*"|'[^']*'|[^'">])*>?/gi;let m;
+ while(m=re.exec(src)){out+=esc(src.slice(last,m.index));const t=m[0];
+  if(t.startsWith('<!--'))out+='<span class="c">'+esc(t)+'</span>';
+  else if(/^<!/i.test(t))out+='<span class="d">'+esc(t)+'</span>';
+  else{const n=t.match(/^<\/?[\w:-]+/)[0];out+='<span class="t">'+esc(n)+'</span>'+esc(t.slice(n.length)).replace(/(&quot;.*?&quot;|&#39;.*?&#39;)|([\w:@.-]+)(?==)/g,(x,s,a)=>s?'<span class="s">'+s+'</span>':'<span class="a">'+a+'</span>').replace(/(\/?&gt;)$/,'<span class="t">$1</span>')}
+  last=re.lastIndex}
+ return out+esc(src.slice(last))+'\n';
+}
+function paintCode(){const d=docs[cur];if(!d)return;const h=hl(d.text);$('wrap').classList.toggle('plain',h==null);if(h!=null)$('hl').innerHTML=h;
+ const n=d.text.split('\n').length;$('gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');syncScroll()}
+function syncScroll(){const t=$('ta');$('hl').scrollTop=t.scrollTop;$('hl').scrollLeft=t.scrollLeft;$('gut').scrollTop=t.scrollTop}
+
+function preview(){const d=docs[cur];if(!d)return;const fr=$('fr');
+ fr.setAttribute('sandbox',js?'allow-scripts allow-forms allow-modals allow-popups':'allow-forms');
+ fr.srcdoc=build(d);sizeDev();if(!$('side').classList.contains('hide'))info()}
+
+function sizeDev(){const dev=$('dev'),st=$('stage');const full=st.classList.contains('full');
+ let [w,h]=SIZES[device];if(rot)[w,h]=[h,w];
+ dev.className='dev'+(device==='phone'?' phone':device==='tab'?' tab-d':'');
+ if(full){dev.style.transform='';return}
+ const z=$('zoom').value;const pd=2*parseFloat(getComputedStyle(st).paddingLeft)||44;const aw=st.clientWidth-pd,ah=st.clientHeight-pd;
+ let s=z==='fit'?Math.min(1,aw/w,device==='desk'?9:ah/h):+z;
+ if(device==='desk'&&z==='fit'){s=1;w=Math.max(aw,320);h=Math.max(ah,400)}
+ dev.style.width=w+'px';dev.style.height=h+'px';dev.style.transform='scale('+s+')';dev.style.marginBottom=(h*s-h)+'px';dev.style.marginRight=(w*s-w)+'px';
+}
+
+function info(){const d=docs[cur];if(!d||!d.meta)return;const m=d.meta;const kb=(new Blob([d.text]).size/1024).toFixed(1);
+ $('side').innerHTML='<h3>'+esc(m.title)+'</h3><dl class="kv"><dt>Fichier</dt><dd>'+esc(d.name)+'</dd><dt>Taille</dt><dd>'+kb+' Ko</dd><dt>Lignes</dt><dd>'+m.lines+'</dd><dt>Langue</dt><dd>'+esc(m.lang)+'</dd><dt>Encodage</dt><dd>'+esc(m.charset||'non précisé')+'</dd><dt>Images</dt><dd>'+m.imgs+'</dd><dt>Scripts</dt><dd>'+m.scripts+'</dd><dt>Liens</dt><dd>'+m.links+'</dd><dt>Modifié</dt><dd>'+(d.text!==d.orig?'oui':'non')+'</dd></dl>'
+ +(m.desc?'<p class="out">'+esc(m.desc)+'</p>':'')
+ +(m.miss.length?'<div class="warn"><b>'+m.miss.length+' ressource(s) introuvable(s)</b><ul>'+m.miss.slice(0,12).map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul>Ouvrez le dossier complet du site pour les relier.</div>':'')
+ +(m.ext.length?'<div class="out"><b style="color:var(--ink)">Liens externes</b>'+m.ext.slice(0,15).map(u=>/^https?:/i.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>':'<span style="display:block">'+esc(u)+'</span>').join('')+'</div>':'')}
+
+function tabsHtml(){$('tabs').innerHTML=docs.map((d,i)=>'<button class="tab'+(i===cur?' cur':'')+'" data-i="'+i+'" title="'+esc(d.path)+'">'+(d.text!==d.orig?'<i class="dot"></i>':'')+'<span>'+esc(d.name)+'</span><b class="x" data-c="'+i+'" aria-label="Fermer">×</b></button>').join('')}
+function render(){
+ const has=cur>=0&&docs[cur];
+ $('empty').classList.toggle('hide',!!has);$('bar').classList.toggle('hide',!has);
+ tabsHtml();
+ if(!has){['edit','stage','side'].forEach(x=>$(x).classList.add('hide'));renderRecent();return}
+ $('edit').classList.toggle('hide',view==='preview');$('stage').classList.toggle('hide',view==='code');
+ const ta=$('ta');if(ta.value!==docs[cur].text)ta.value=docs[cur].text;
+ document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',b.dataset.d===device));
+ paintCode();preview();
+}
+
+/* Récents */
+const RK='htmlpro.recent';
+function getRecent(){try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return[]}}
+function saveRecent(d){if(d.text.length>400000)return;try{const r=getRecent().filter(x=>x.path!==d.path);r.unshift({path:d.path,name:d.name,text:d.text});localStorage.setItem(RK,JSON.stringify(r.slice(0,6)))}catch(e){}}
+function renderRecent(){const r=getRecent();$('recent').innerHTML=r.length?'<h4>Récemment ouverts</h4>'+r.map((x,i)=>'<button data-r="'+i+'" title="'+esc(x.path)+'"><span>'+esc(x.name)+'</span></button>').join(''):''}
+
+/* Événements */
+$('bOpen').onclick=$('eOpen').onclick=()=>$('fIn').click();
+$('bDir').onclick=$('eDir').onclick=()=>$('dIn').click();
+$('fIn').onchange=e=>{load(e.target.files);e.target.value=''};
+$('dIn').onchange=e=>{load(e.target.files);e.target.value=''};
+$('bNew').onclick=()=>{let n=1;while(docs.some(d=>d.path==='nouveau-'+n+'.html'))n++;const t='<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="utf-8">\n  <title>Nouvelle page</title>\n  <style>\n    body { font-family: system-ui; padding: 40px; background: #1f2632; color: #eef1f6; }\n  </style>\n</head>\n<body>\n  <h1>Bonjour</h1>\n  <p>Écrivez votre page ici.</p>\n</body>\n</html>\n';openDoc('nouveau-'+n+'.html',t);view='split';render()};
+$('ePaste').onclick=()=>{$('modal').classList.add('v');$('pasteTa').focus()};
+$('pCancel').onclick=()=>$('modal').classList.remove('v');
+$('pOk').onclick=()=>{const t=$('pasteTa').value.trim();if(!t)return;let n=1;while(docs.some(d=>d.path==='colle-'+n+'.html'))n++;openDoc('colle-'+n+'.html',t);$('pasteTa').value='';$('modal').classList.remove('v')};
+$('tabs').onclick=e=>{const c=e.target.closest('[data-c]');if(c){const i=+c.dataset.c;const d=docs[i];docs.splice(i,1);if(cur>=docs.length)cur=docs.length-1;else if(i<cur)cur--;render();e.stopPropagation();return}const t=e.target.closest('[data-i]');if(t){cur=+t.dataset.i;render()}};
+$('recent').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const x=getRecent()[+b.dataset.r];if(x)openDoc(x.path,x.text)};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{device=b.dataset.d;rot=false;render()});
+$('bRot').onclick=()=>{rot=!rot;sizeDev()};
+$('zoom').onchange=sizeDev;
+$('bJs').onclick=()=>{js=!js;$('bJs').classList.toggle('on',js);$('bJs').textContent=js?'JS actif':'JS coupé';preview()};
+$('bReload').onclick=preview;
+$('bFull').onclick=()=>{const st=$('stage');if(view==='code'){view='preview';render()}
+ try{if(document.fullscreenElement)document.exitFullscreen();else st.requestFullscreen().catch(()=>{st.classList.toggle('full');sizeDev()})}catch(e){st.classList.toggle('full');sizeDev()}};
+document.addEventListener('fullscreenchange',()=>{$('stage').classList.toggle('full',!!document.fullscreenElement);sizeDev()});
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(docs[cur].text);toast('Code copié')}catch(e){$('ta').select();toast('Sélectionné : faites Ctrl+C')}};
+$('bInfo').onclick=()=>{const s=$('side');const show=s.classList.contains('hide');s.classList.toggle('hide',!show);s.classList.toggle('force',show);if(show)info();setTimeout(sizeDev,30)};
+$('ta').addEventListener('input',()=>{docs[cur].text=$('ta').value;paintCode();clearTimeout(timer);timer=setTimeout(()=>{preview();saveRecent(docs[cur]);tabsHtml()},450)});
+$('ta').addEventListener('scroll',syncScroll);
+$('ta').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}});
+$('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=e.target.value;if(!q)return;if(view==='preview'){view='split';render()}
+ const t=$('ta');const v=t.value.toLowerCase(),ql=q.toLowerCase();let i=v.indexOf(ql,t.selectionEnd);if(i<0)i=v.indexOf(ql);if(i<0){toast('Introuvable');return}
+ t.focus();t.setSelectionRange(i,i+q.length);const line=t.value.slice(0,i).split('\n').length;t.scrollTop=Math.max(0,(line-5)*21.6);syncScroll()});
+window.addEventListener('message',e=>{const h=e.data&&e.data.hp;if(!h||e.source!==$('fr').contentWindow)return;
+ if(isExt(h)){if(/^https?:/i.test(h)){const a=document.createElement('a');a.href=h;a.target='_blank';a.rel='noopener';a.click()}else toast('Lien : '+h);return}
+ const k=findAsset(docs[cur].path,h);if(k&&assets.get(k).text!=null&&/\.(html?|xhtml)$/i.test(k))openDoc(k,assets.get(k).text);else toast('Page non chargée : '+h+'. Ouvrez le dossier complet.')});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){e.preventDefault();$('fIn').click()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'&&docs[cur]){e.preventDefault();preview()}
+ if(e.key==='Escape')$('modal').classList.remove('v')});
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();document.body.classList.add('over')}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||!e.relatedTarget)document.body.classList.remove('over')}));
+document.addEventListener('drop',async e=>{const items=[...(e.dataTransfer.items||[])];const files=[];
+ const walk=async(en,p)=>{if(en.isFile){await new Promise(r=>en.file(f=>{Object.defineProperty(f,'webkitRelativePath',{value:p+f.name});files.push(f);r()},r))}else if(en.isDirectory){const rd=en.createReader();let batch;do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const c of batch)await walk(c,p+en.name+'/')}while(batch.length)}};
+ const ents=items.map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ if(ents.length){for(const en of ents)await walk(en,'');load(files)}else load(e.dataTransfer.files)});
+new ResizeObserver(()=>docs[cur]&&sizeDev()).observe($('stage'));
+window.hpOpen=(name,text)=>{openDoc(name,text)};
+window.hpSaved=ok=>{if(ok&&docs[cur]){docs[cur].orig=docs[cur].text;tabsHtml()}toast(ok?'Fichier enregistré':'Enregistrement annulé')};
+if(window.Android){$('bSave').classList.remove('hide');$('bDir').classList.add('hide');$('eDir').classList.add('hide');
+ $('bSave').onclick=()=>{const d=docs[cur];if(d)Android.save(d.name,d.text)};
+ $('bCopy').onclick=()=>{Android.copy(docs[cur].text);toast('Code copié')};}
+render();
+}
+</script>
+</body>
+</html>
